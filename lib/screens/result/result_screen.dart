@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:traducam/repositories/translation_repository.dart';
 import '../../repositories/text_recognition_repository.dart';
 
 /// Pantalla que muestra la imagen capturada y el texto detectado por OCR.
@@ -15,32 +16,44 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   final _repository = TextRecognitionRepository();
+  final _translationRepository = TranslationRepository(); // nuevo
   String? _recognizedText;
+  String? _translatedText; // nuevo
   bool _isLoading = true;
 
   @override
   void initState() {
-    // Se ejecuta el OCR apenas la pantalla se construye
-    // ninguna acción del usuario.
     super.initState();
     _runOcr();
   }
 
-  /// Corre el OCR sobre la imagen y actualiza el estado con el resultado.
   Future<void> _runOcr() async {
     final text = await _repository.recognizeText(widget.imagePath);
-    // Evita actualizar el estado si el usuario ya salió de la pantalla.
     if (!mounted) return;
+
     setState(() {
       _recognizedText = text;
+    });
+
+    // Solo traducimos si el OCR encontró texto.
+    if (text.isNotEmpty) {
+      await _translationRepository.ensureModelDownloaded(); // temporal
+      final translated = await _translationRepository.translate(text);
+      if (!mounted) return;
+      setState(() {
+        _translatedText = translated;
+      });
+    }
+
+    setState(() {
       _isLoading = false;
     });
   }
 
   @override
   void dispose() {
-    // Libera el reconocedor de ML Kit al cerrar la pantalla.
     _repository.dispose();
+    _translationRepository.dispose(); // nuevo
     super.dispose();
   }
 
@@ -76,9 +89,14 @@ class _ResultScreenState extends State<ResultScreen> {
 
             // Texto detectado, se muestra en pantalla.
             else
-              Text(
-                _recognizedText!,
-                style: const TextStyle(fontSize: 18),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_recognizedText!, style: const TextStyle(fontSize: 18)),
+                  const Divider(height: 24),
+                  const Text('Traducción:', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(_translatedText ?? 'Traduciendo...'),
+                ],
               ),
           ],
         ),
