@@ -1,12 +1,18 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key});
+  final String imagePath;
+
+  const ResultScreen({super.key, required this.imagePath});
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('ResultScreen')),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Resultado')),
+      body: Center(
+        child: Image.file(File(imagePath)),
+      ),
     );
   }
 }

@@ -22,7 +22,3 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
-
-dependencies {
-    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
-}
