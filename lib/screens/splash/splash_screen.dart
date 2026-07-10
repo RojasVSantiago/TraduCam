@@ -14,6 +14,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   final _translationRepository = TranslationRepository();
+  bool _hasError = false; // true si falla la descarga del modelo
 
   @override
   void initState() {
@@ -22,13 +23,21 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   /// Descarga el modelo de traducción y navega a HomeScreen al terminar.
+  /// Si falla (ej. sin internet en la primera instalación), muestra error.
   Future<void> _prepareModel() async {
-    await _translationRepository.ensureModelDownloaded();
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-    );
+    setState(() => _hasError = false);
+
+    try {
+      await _translationRepository.ensureModelDownloaded();
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _hasError = true);
+    }
   }
 
   @override
@@ -39,15 +48,30 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Preparando modelo de traducción...'),
-          ],
+          children: _hasError
+              ? [
+                  const Icon(Icons.wifi_off, size: 48),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'No se pudo descargar el modelo de traducción.\n'
+                    'Verifica tu conexión a internet.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _prepareModel,
+                    child: const Text('Reintentar'),
+                  ),
+                ]
+              : const [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('Preparando modelo de traducción...'),
+                ],
         ),
       ),
     );

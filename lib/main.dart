@@ -11,7 +11,7 @@ class TraducamApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Traducam',
+      title: 'TraduCam',
       theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
       home: const SplashScreen(),
     );
