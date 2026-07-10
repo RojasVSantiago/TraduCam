@@ -37,7 +37,6 @@ class _ResultScreenState extends State<ResultScreen> {
 
     // Solo traducimos si el OCR encontró texto.
     if (text.isNotEmpty) {
-      await _translationRepository.ensureModelDownloaded(); // temporal
       final translated = await _translationRepository.translate(text);
       if (!mounted) return;
       setState(() {

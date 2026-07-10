@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/home/home_screen.dart';
+import 'screens/splash/splash_screen.dart';
 
 void main() {
   runApp(const TraducamApp());
@@ -13,7 +13,7 @@ class TraducamApp extends StatelessWidget {
     return MaterialApp(
       title: 'Traducam',
       theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
